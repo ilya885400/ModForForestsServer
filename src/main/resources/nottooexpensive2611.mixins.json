@@ -1,0 +1,19 @@
+{
+	"environment": "server",
+	"custom": {
+		"fabric-loom:generated": true,
+		"polymer:plugin": "your.mod.id.MyPolymerPlugin"},
+	"required": true,
+	"package": "com.example.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"ExampleMixin",
+		"AnvilMenuMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
