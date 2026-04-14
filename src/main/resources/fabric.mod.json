@@ -15,7 +15,7 @@
 	"icon": "assets/nottooexpensive2611/icon.png",
 	"environment": "*",
 	"entrypoints": {
-		"main": [
+		"server": [
 			"com.example.Nottooexpensive2611"
 		],
 		"fabric-datagen": [

@@ -7,23 +7,39 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
-import net.minecraft.world.item.ItemUseAnimation;
+
+import java.util.List;
 
 public class Smetana extends Item implements PolymerItem {
-
 
     public Smetana(Properties properties) {
         super(properties);
     }
 
-    // В новых версиях возвращается UseAnim (проверь импорт ниже)
+    // ✅ Правильная сигнатура согласно актуальной документации
+    @Override
+    public Item getPolymerItem(ItemStack itemStack, PacketContext context) {
+        return Items.MILK_BUCKET;
+    }
+    @Override
+    public void modifyBasePolymerItemStack(ItemStack out, ItemStack stack, PacketContext context, HolderLookup.Provider lookup) {
+        PolymerItem.super.modifyBasePolymerItemStack(out, stack, context, lookup);
+        out.set(DataComponents.CUSTOM_NAME, Component.literal("§fСметана"));
+        out.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath("nottooexpensive2611", "smetana"));
+        out.set(DataComponents.CONSUMABLE,
+                new Consumable(1.6f, ItemUseAnimation.DRINK, SoundEvents.GENERIC_EAT, true, List.of())
+        );
+    }
+
     @Override
     public ItemUseAnimation getUseAnimation(ItemStack stack) {
         return ItemUseAnimation.DRINK;
@@ -36,7 +52,6 @@ public class Smetana extends Item implements PolymerItem {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        // В 26.1.1 метод может называться по-разному, это самый надежный способ:
         return ItemUtils.startUsingInstantly(level, player, hand);
     }
 
@@ -45,9 +60,7 @@ public class Smetana extends Item implements PolymerItem {
         if (entity instanceof ServerPlayer serverPlayer) {
             serverPlayer.removeAllEffects();
         }
-
         if (entity instanceof Player player && !player.getAbilities().instabuild) {
-            // В 26.1.1 метод shrink заменили на consume в некоторых контекстах
             stack.shrink(1);
             if (stack.isEmpty()) {
                 return new ItemStack(Items.BUCKET);
@@ -56,30 +69,4 @@ public class Smetana extends Item implements PolymerItem {
         }
         return stack;
     }
-
-    @Override
-    public Item getPolymerItem(ItemStack itemStack, PacketContext packetContext) {
-        return Items.MILK_BUCKET;
-    }
-    @Override
-    public ItemStack getPolymerItemStack(ItemStack itemStack, TooltipFlag tooltipType, PacketContext context, HolderLookup.Provider lookup) {
-        ItemStack stack = PolymerItem.super.getPolymerItemStack(itemStack, tooltipType, context, lookup);
-        // Устанавливаем название, которое увидят ВСЕ
-        stack.set(DataComponents.CUSTOM_NAME, Component.literal("§fСметана"));
-        return stack;
-    }
-
-//
-//    @Override
-//    public ItemStack getPolymerItemStack(ItemStack itemStack, TooltipFlag tooltipType, PacketContext context, HolderLookup.Provider lookup) {
-//        ItemStack stack = PolymerItem.super.getPolymerItemStack(itemStack, tooltipType, context, lookup);
-//
-//        // Название
-//        stack.set(DataComponents.CUSTOM_NAME, Component.literal("§fСметана"));
-//
-//        return stack;
-//    }
-
-
-
 }
